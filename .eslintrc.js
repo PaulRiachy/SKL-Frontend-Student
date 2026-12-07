@@ -25,5 +25,10 @@ module.exports = {
       files: ['**/theme/**'],
       rules: { 'no-restricted-syntax': 'off' },
     },
+    {
+      // Mock seed = server data (subject colours, CMS accent, avatar colours), not UI styling (C07).
+      files: ['**/mocks/seed/**'],
+      rules: { 'no-restricted-syntax': 'off' },
+    },
   ],
 };

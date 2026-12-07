@@ -23,6 +23,7 @@ PowerShell: use `npm.cmd`. Always start Metro yourself first (the run scripts pa
 | Lint (app + shared src) | `npm.cmd run lint` · fix: `npm.cmd run lint -- --fix` |
 | Unit tests (app + shared) | `npm.cmd test` |
 | Shared peers installed? | `npm.cmd run check:peers` |
+| Postman collection + environments (→ shared `postman/`) | `npm.cmd run postman:export` |
 | Bump the shared submodule | `npm.cmd run shared:sync` (shared must be committed and pushed) |
 | e2e / storybook | _added in C09_ |
 
@@ -47,9 +48,9 @@ C23 (Parent) and C29 (Teacher) repeat this exactly, with the names from §B9:
    - the SKL lines in `.gitignore`
 5. **Copy from this repo:**
    - `shared-path.js`, `metro.config.js`, `babel.config.js`, `tsconfig.json`, `jest.config.js`, `jest.setup.js`, `.eslintrc.js`
-   - `scripts/` (`link-shared`, `lint`, `check-peers`, `shared-sync`), `.env.*` (change `APP_ROLE`), `src/config.ts`, `__tests__/App.test.tsx`
+   - `scripts/` (`link-shared`, `lint`, `check-peers`, `shared-sync`, `postman-export`), `.env.*` (change `APP_ROLE`), `src/config.ts`, `__tests__/App.test.tsx`
    - the package.json `scripts` block
-6. **Install** `babel-plugin-module-resolver@5.0.3` and `semver@7.8.6` (dev), then the core native libs with `--save-exact` at the ADR-004 versions, which include `react-native-nitro-modules`.
+6. **Install** `babel-plugin-module-resolver@5.0.3`, `semver@7.8.6` and `tsx` (dev), then the core native libs with `--save-exact` at the ADR-004 versions, which include `react-native-nitro-modules`.
    Uninstall `@react-native/new-app-screen`. `postinstall` creates the `../SKL-Frontend-Shared/node_modules` junction.
 7. **Run:**
    - `npm.cmd start` (Metro first: the CLI's own Metro check fails on paths with spaces, so the scripts pass `--no-packager`)

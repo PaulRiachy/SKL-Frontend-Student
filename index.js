@@ -3,7 +3,7 @@
  */
 
 import { AppRegistry } from 'react-native';
-import { applyDirectionOnBoot, initI18n } from '@skl/shared/index';
+import { applyDirectionOnBoot, apiMode, initI18n, installMocks } from '@skl/shared/index';
 import App from './App';
 import { name as appName } from './app.json';
 
@@ -11,5 +11,10 @@ import { name as appName } from './app.json';
 // direction (restarts once if it does not match the language).
 initI18n();
 applyDirectionOnBoot();
+
+// C07: the in-process mock backend answers every endpoint that isn't live (API-LAYER §3–4).
+if (apiMode() !== 'live') {
+  installMocks();
+}
 
 AppRegistry.registerComponent(appName, () => App);
