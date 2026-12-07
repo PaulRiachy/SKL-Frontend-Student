@@ -34,3 +34,6 @@ jest.mock('react-native-mmkv', () => {
   };
   return { __esModule: true, createMMKV };
 });
+
+// react-native-restart is a native TurboModule: record restarts instead (C05).
+jest.mock('react-native-restart', () => ({ __esModule: true, default: { restart: jest.fn(), Restart: jest.fn() } }));
