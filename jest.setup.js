@@ -37,3 +37,24 @@ jest.mock('react-native-mmkv', () => {
 
 // react-native-restart is a native TurboModule: record restarts instead (C05).
 jest.mock('react-native-restart', () => ({ __esModule: true, default: { restart: jest.fn(), Restart: jest.fn() } }));
+
+// react-native-keychain (C08): an in-memory Keychain, one entry per service. `__reset()` for tests.
+jest.mock('react-native-keychain', () => {
+  const entries = new Map();
+  const key = options => (options && options.service) || 'default';
+  return {
+    __esModule: true,
+    ACCESSIBLE: { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'AccessibleAfterFirstUnlockThisDeviceOnly' },
+    setGenericPassword: jest.fn(async (username, password, options) => {
+      entries.set(key(options), { username, password, service: key(options), storage: 'mock' });
+      return { service: key(options), storage: 'mock' };
+    }),
+    getGenericPassword: jest.fn(async options => entries.get(key(options)) || false),
+    resetGenericPassword: jest.fn(async options => entries.delete(key(options))),
+    __reset: () => entries.clear(),
+    __entries: entries,
+  };
+});
+
+// Reanimated 4 (drawer, bottom sheet): the library's own Jest mock.
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));

@@ -19,6 +19,9 @@ module.exports = {
   // In link mode the ./shared submodule is a stale copy: don't pick up its files twice.
   modulePathIgnorePatterns: isLinkMode ? ['<rootDir>/shared/'] : [],
   setupFiles: ['<rootDir>/jest.setup.js'],
+  // Reanimated 4 / worklets (C08: drawer, bottom sheet): their resolver picks the web (non-native)
+  // builds under Jest, which need no native module.
+  resolver: 'react-native-reanimated/jest/resolver',
   // Native libs that ship untranspiled ESM/Flow code.
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|nitro-core|lucide-react-native|@gorhom|@tanstack)/)',
