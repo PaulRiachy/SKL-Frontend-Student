@@ -12,7 +12,53 @@
 - Planning docs: `../SKL-Frontend-Shared/docs/` (PLAN, PROGRESS, ARCHITECTURE, API-LAYER, CONVENTIONS).
 
 ## Commands
-_To be filled in C03/C09 once the app is scaffolded: run, mock/hybrid env, typecheck, lint, test, e2e, storybook, shared:sync._
+PowerShell: use `npm.cmd`. Always start Metro yourself first (the run scripts pass `--no-packager`, see the Scaffold recipe).
+| What | Command |
+|---|---|
+| Metro (terminal 1) | `npm.cmd start` · after a metro/babel/alias change: `npm.cmd run start:reset` |
+| Build + run, mock env (terminal 2) | `npm.cmd run android:mock -- --device emulator-5554` (or `--device RRCWA00ENVP` for the phone) |
+| Build + run, hybrid env | `npm.cmd run android:hybrid -- --device <serial>` (phone: `adb reverse tcp:5000 tcp:5000`) |
+| Phone needs Metro | `adb -s <serial> reverse tcp:8081 tcp:8081` |
+| Type-check (app + shared) | `npm.cmd run typecheck` |
+| Lint (app + shared src) | `npm.cmd run lint` · fix: `npm.cmd run lint -- --fix` |
+| Unit tests (app + shared) | `npm.cmd test` |
+| Shared peers installed? | `npm.cmd run check:peers` |
+| Bump the shared submodule | `npm.cmd run shared:sync` (shared must be committed and pushed) |
+| e2e / storybook | _added in C09_ |
+
+`prestart`, `pretypecheck`, `prelint`, `pretest` and `postinstall` run `scripts/link-shared.js` (see recipe step 6).
 
 ## Scaffold recipe
-Base recipe: `../SKL-Frontend-Shared/docs/ANDROID-SETUP.md` Part B. _Record any deviations found in C03 here, so that C23 (Parent) and C29 (Teacher) can repeat it exactly._
+Base recipe: `../SKL-Frontend-Shared/docs/ANDROID-SETUP.md` Part B. It already contains the corrected snippets, and its top box lists all 12 C03 deviations.
+C23 (Parent) and C29 (Teacher) repeat this exactly, with the names from §B9:
+
+1. **Generate** in `%TEMP%\skl-init` with `npx.cmd --yes @react-native-community/cli@latest init Skl<Role> --version 0.88.2 --package-name lb.edu.alarz.skl.<role> --skip-git-init --skip-install --pm npm`.
+   `--title` is ignored.
+2. **Copy** with `robocopy <tmp>\Skl<Role> <repo> /E /XD node_modules .git /XF README.md` (exit code < 8 = OK), then `npm.cmd install`.
+3. **Fix what init gets wrong:**
+   - move `android/app/src/main/java/com/lb.edu.alarz.skl.<role>/*` (one folder with dots in its name) to `java/lb/edu/alarz/skl/<role>/`, then delete `java/com`
+   - `strings.xml` `app_name` and `app.json` `displayName` = "Al-Arz <Role>" (keep `app.json` `name`)
+   - `package.json` `name` = `skl-frontend-<role>`
+4. **Android:**
+   - `android/gradle/gradle-daemon-jvm.properties` = `toolchainVersion=17` (JAVA_HOME stays 25)
+   - `android/local.properties` = sdk.dir + `cmake.dir=…/cmake/3.31.6`
+   - jvmargs = `-Xmx3072m -XX:MaxMetaspaceSize=768m`
+   - the `dotenv.gradle` line after `apply plugin: "com.facebook.react"`
+   - the SKL lines in `.gitignore`
+5. **Copy from this repo:**
+   - `shared-path.js`, `metro.config.js`, `babel.config.js`, `tsconfig.json`, `jest.config.js`, `jest.setup.js`, `.eslintrc.js`
+   - `scripts/` (`link-shared`, `lint`, `check-peers`, `shared-sync`), `.env.*` (change `APP_ROLE`), `src/config.ts`, `__tests__/App.test.tsx`
+   - the package.json `scripts` block
+6. **Install** `babel-plugin-module-resolver@5.0.3` and `semver@7.8.6` (dev), then the core native libs with `--save-exact` at the ADR-004 versions, which include `react-native-nitro-modules`.
+   Uninstall `@react-native/new-app-screen`. `postinstall` creates the `../SKL-Frontend-Shared/node_modules` junction.
+7. **Run:**
+   - `npm.cmd start` (Metro first: the CLI's own Metro check fails on paths with spaces, so the scripts pass `--no-packager`)
+   - `npm.cmd run android:mock -- --device <serial>`
+   - for the phone, first `adb -s <serial> reverse tcp:8081 tcp:8081`
+8. **Verify:** typecheck, lint, test and check:peers are green; the smoke text shows "(<role>, mock)"; editing `../SKL-Frontend-Shared/src/dev/SharedHello.tsx` hot-reloads.
+
+**Student-specific facts:**
+- App id `lb.edu.alarz.skl.student`. Registered component `SklStudent`.
+- Emulator serial `emulator-5554`. The user's phone serial is `RRCWA00ENVP`.
+- Build times: the first build took 26 min (downloads); the rebuild with all native libs took 15m 42s on the emulator; the first phone build (arm64) took 7m 24s.
+- The phone runs in dark mode. Until C04 themes the app, the unthemed smoke text is dark on dark there.
