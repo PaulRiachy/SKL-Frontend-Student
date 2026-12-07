@@ -9,3 +9,28 @@ jest.mock('react-native-config', () => ({ __esModule: true, default: { APP_ROLE:
 
 // SafeAreaProvider renders nothing until native insets arrive: use the library's own mock.
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+// react-native-mmkv v4 imports Nitro, whose native module throws under Jest: use an in-memory store.
+jest.mock('react-native-mmkv', () => {
+  const stores = new Map();
+  const createMMKV = ({ id = 'mmkv.default' } = {}) => {
+    if (!stores.has(id)) {
+      const data = new Map();
+      stores.set(id, {
+        set: (k, v) => {
+          data.set(k, v);
+        },
+        getString: k => (typeof data.get(k) === 'string' ? data.get(k) : undefined),
+        getNumber: k => (typeof data.get(k) === 'number' ? data.get(k) : undefined),
+        getBoolean: k => (typeof data.get(k) === 'boolean' ? data.get(k) : undefined),
+        contains: k => data.has(k),
+        remove: k => data.delete(k),
+        getAllKeys: () => [...data.keys()],
+        clearAll: () => data.clear(),
+        addOnValueChangedListener: () => ({ remove: () => {} }),
+      });
+    }
+    return stores.get(id);
+  };
+  return { __esModule: true, createMMKV };
+});

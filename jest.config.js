@@ -13,12 +13,14 @@ module.exports = {
   modulePaths: ['<rootDir>/node_modules'],
   moduleNameMapper: {
     '^@skl/shared/(.*)$': `${sharedSrc}/$1`,
+    // lucide's package exports give Jest the .mjs build, which it does not transform: use the CJS build.
+    '^lucide-react-native/icons/(.*)$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
   },
   // In link mode the ./shared submodule is a stale copy: don't pick up its files twice.
   modulePathIgnorePatterns: isLinkMode ? ['<rootDir>/shared/'] : [],
   setupFiles: ['<rootDir>/jest.setup.js'],
   // Native libs that ship untranspiled ESM/Flow code.
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|@gorhom|@tanstack)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|nitro-core|lucide-react-native|@gorhom|@tanstack)/)',
   ],
 };

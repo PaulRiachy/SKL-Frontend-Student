@@ -55,10 +55,10 @@ C23 (Parent) and C29 (Teacher) repeat this exactly, with the names from §B9:
    - `npm.cmd start` (Metro first: the CLI's own Metro check fails on paths with spaces, so the scripts pass `--no-packager`)
    - `npm.cmd run android:mock -- --device <serial>`
    - for the phone, first `adb -s <serial> reverse tcp:8081 tcp:8081`
-8. **Verify:** typecheck, lint, test and check:peers are green; the smoke text shows "(<role>, mock)"; editing `../SKL-Frontend-Shared/src/dev/SharedHello.tsx` hot-reloads.
+8. **Verify:** typecheck, lint, test and check:peers are green; the theme gallery shows the role's accent; editing `../SKL-Frontend-Shared/src/dev/ThemeGallery.tsx` hot-reloads. Fonts: copy `react-native.config.js` and run `npx.cmd react-native-asset`.
 
 **Student-specific facts:**
 - App id `lb.edu.alarz.skl.student`. Registered component `SklStudent`.
 - Emulator serial `emulator-5554`. The user's phone serial is `RRCWA00ENVP`.
 - Build times: the first build took 26 min (downloads); the rebuild with all native libs took 15m 42s on the emulator; the first phone build (arm64) took 7m 24s.
-- The phone runs in dark mode. Until C04 themes the app, the unthemed smoke text is dark on dark there.
+- The phone runs in dark mode (the gallery's `system` appearance follows it).
