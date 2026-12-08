@@ -58,3 +58,15 @@ jest.mock('react-native-keychain', () => {
 
 // Reanimated 4 (drawer, bottom sheet): the library's own Jest mock.
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
+// react-native-launch-arguments (C09, Detox launch args): no args unless a test sets them with `__setArgs`.
+jest.mock('react-native-launch-arguments', () => {
+  let args = {};
+  return {
+    __esModule: true,
+    LaunchArguments: { value: () => args },
+    __setArgs: next => {
+      args = next;
+    },
+  };
+});

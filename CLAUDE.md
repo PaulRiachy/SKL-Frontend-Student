@@ -25,9 +25,17 @@ PowerShell: use `npm.cmd`. Always start Metro yourself first (the run scripts pa
 | Shared peers installed? | `npm.cmd run check:peers` |
 | Postman collection + environments (→ shared `postman/`) | `npm.cmd run postman:export` |
 | Bump the shared submodule | `npm.cmd run shared:sync` (shared must be committed and pushed) |
-| e2e / storybook | _added in C09_ |
+| Detox: build (emulator, mock env) | `npm.cmd run e2e:build` (x86_64 only; after a native change or a new native lib) |
+| Detox: run the flows (emulator) | `npm.cmd start` first (debug loads JS from Metro), then `npm.cmd run e2e:android`. Detox boots `SKL_Pixel7_API36` if it isn't running. One file: `npm.cmd run e2e:android -- e2e/auth.e2e.ts` |
+| Detox: phone | `npm.cmd run e2e:build:phone` (also copies the APKs to `%TEMP%\skl-detox\`, Detox can't install from a path with spaces) then `npm.cmd run e2e:phone` (`$env:DETOX_ADB_NAME='<serial>'` for another phone). Keep the phone unlocked |
+| Storybook mode (terminal 1) | `npm.cmd run storybook` (Metro with `STORYBOOK_ENABLED=true`; stop your normal Metro first, or add `-- --port 8082` and on the emulator set dev menu → Change Bundle Location → `10.0.2.2:8082`) |
+| Storybook on the device (terminal 2) | `npm.cmd run android:mock -- --device <serial>` or just reload the installed app. Back to the app: stop it and run `npm.cmd start` (no cache reset needed) |
+| Regenerate the stories list | `npm.cmd run storybook:generate` (Metro does it in Storybook mode; `pretypecheck` too) |
 
-`prestart`, `pretypecheck`, `prelint`, `pretest` and `postinstall` run `scripts/link-shared.js` (see recipe step 6).
+`prestart`, `prestorybook`, `pretypecheck`, `prelint`, `pretest` and `postinstall` run `scripts/link-shared.js` (see recipe step 6).
+Test harness details (C09, ADR-014): render tests use `renderWithProviders` from `@skl/shared/test-utils/renderWithProviders`
+(RNTL v14: always `await`); Detox flows import `{ by, device, element, expect }` from `detox` and use `e2e/helpers.ts`;
+launch args `mockScenario`, `resetDb`, `language` are applied in `index.js` before `initI18n`.
 
 ## Scaffold recipe
 Base recipe: `../SKL-Frontend-Shared/docs/ANDROID-SETUP.md` Part B. It already contains the corrected snippets, and its top box lists all 12 C03 deviations.
@@ -48,9 +56,16 @@ C23 (Parent) and C29 (Teacher) repeat this exactly, with the names from §B9:
    - the SKL lines in `.gitignore`
 5. **Copy from this repo:**
    - `shared-path.js`, `metro.config.js`, `babel.config.js`, `tsconfig.json`, `jest.config.js`, `jest.setup.js`, `.eslintrc.js`
-   - `scripts/` (`link-shared`, `lint`, `check-peers`, `shared-sync`, `postman-export`), `.env.*` (change `APP_ROLE`), `src/config.ts`, `__tests__/App.test.tsx`
+   - `scripts/` (`link-shared`, `lint`, `check-peers`, `shared-sync`, `postman-export`, `detox-paths`, `detox-stage-apks`), `.env.*` (change `APP_ROLE`), `src/config.ts`, `__tests__/App.test.tsx`
    - the package.json `scripts` block
+   - C09 test harness: `jest.setupAfterEnv.js`, `.detoxrc.js`, `e2e/` (jest.config, tsconfig, helpers, flows; skip `e2e/artifacts`),
+     `.rnstorybook/` (main.ts, preview.tsx, index.ts; not storybook.requires.ts), the `.gitignore` C09 lines, `index.js`
+   - C09 Android: the `allprojects` Detox repo in `android/build.gradle`; in `android/app/build.gradle` `testBuildType`,
+     `testInstrumentationRunner` and `androidTestImplementation("com.wix:detox:+")`; `app/src/androidTest/java/lb/edu/alarz/skl/<role>/DetoxTest.java` (change the package)
 6. **Install** `babel-plugin-module-resolver@5.0.3`, `semver@7.8.6` and `tsx` (dev), then the core native libs with `--save-exact` at the ADR-004 versions, which include `react-native-nitro-modules`.
+   C09 adds (exact): dev `@testing-library/react-native@14.1.1 test-renderer@1.3.3 detox@20.51.4 @storybook/react-native@11.0.1 storybook@11.0.3`,
+   and `react-native-launch-arguments@4.1.1 @react-native-community/slider@5.2.2 @react-native-community/datetimepicker@9.3.0`.
+   npm blocks the detox/esbuild install scripts: fine on Windows (detox's only builds iOS frameworks).
    Uninstall `@react-native/new-app-screen`. `postinstall` creates the `../SKL-Frontend-Shared/node_modules` junction.
 7. **Run:**
    - `npm.cmd start` (Metro first: the CLI's own Metro check fails on paths with spaces, so the scripts pass `--no-packager`)

@@ -5,7 +5,7 @@ module.exports = {
   root: true,
   extends: '@react-native',
   // Unanchored on purpose: works both from the app root and from scripts/lint.js (cwd = parent folder).
-  ignorePatterns: ['node_modules/', 'shared/', 'android/', 'ios/', 'coverage/', 'vendor/'],
+  ignorePatterns: ['node_modules/', 'shared/', 'android/', 'ios/', 'coverage/', 'vendor/', 'e2e/artifacts/', 'storybook.requires.ts'],
   rules: {
     // CONVENTIONS "Tokens only": no raw hex colours outside theme/.
     'no-restricted-syntax': [

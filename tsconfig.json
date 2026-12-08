@@ -3,9 +3,21 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@skl/shared/*": ["../SKL-Frontend-Shared/src/*", "./shared/src/*"]
+      "@skl/shared/*": [
+        "../SKL-Frontend-Shared/src/*",
+        "./shared/src/*"
+      ]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", "../SKL-Frontend-Shared/src/**/*"],
-  "exclude": ["**/node_modules", "**/Pods", "shared"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../SKL-Frontend-Shared/src/**/*"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/Pods",
+    "shared",
+    "e2e"
+  ]
 }

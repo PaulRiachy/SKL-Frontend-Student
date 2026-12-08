@@ -19,6 +19,10 @@ module.exports = {
   // In link mode the ./shared submodule is a stale copy: don't pick up its files twice.
   modulePathIgnorePatterns: isLinkMode ? ['<rootDir>/shared/'] : [],
   setupFiles: ['<rootDir>/jest.setup.js'],
+  // C09: per-test resets (I18nManager.isRTL). RNTL v14 matchers load with any import of the library.
+  setupFilesAfterEnv: ['<rootDir>/jest.setupAfterEnv.js'],
+  // C09: Detox flows run under e2e/jest.config.js; Storybook files are not tests.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/', '<rootDir>/.rnstorybook/'],
   // Reanimated 4 / worklets (C08: drawer, bottom sheet): their resolver picks the web (non-native)
   // builds under Jest, which need no native module.
   resolver: 'react-native-reanimated/jest/resolver',
