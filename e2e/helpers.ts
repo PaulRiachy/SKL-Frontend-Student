@@ -1,6 +1,6 @@
 // Detox helpers (C09). Every flow starts from a fresh install state through launch args
 // (shared dev/launchArgs.ts): `resetDb` wipes the mock db, the Keychain session and the device prefs.
-import { by, device, element, expect, waitFor } from 'detox';
+import { by, device, element, waitFor } from 'detox';
 import en from '@skl/shared/i18n/en.json';
 import type { MockScenario } from '@skl/shared/utils/env';
 import { DEMO_LOGINS } from '@skl/shared/mocks/seed/people';
@@ -43,6 +43,14 @@ export async function visible(testID: string, timeout = TIMEOUT): Promise<void> 
     .withTimeout(timeout);
 }
 
+/** Shown once Home (C13) is up after sign-in. */
+export const HOME_READY = 'home.hero.greeting';
+
+/** Opens the app on a deep link (the reset-password link, C13), from a fresh state. */
+export async function launchUrl(url: string): Promise<void> {
+  await device.launchApp({ newInstance: true, url, launchArgs: { mockScenario: 'default', resetDb: true } });
+}
+
 export async function signIn(email: string, password = 'secret123'): Promise<void> {
   await visible('signIn.email', 60000); // the first launch waits for Metro's bundle
   await element(by.id('signIn.email')).replaceText(email);
@@ -58,9 +66,11 @@ export async function openDrawer(routeKey: string): Promise<void> {
   await waitFor(element(by.id('drawer.logout')))
     .not.toBeVisible()
     .withTimeout(TIMEOUT);
-  await visible(`${routeKey}.menu`);
+  // Home has no ScreenHeader: its menu button sits in the hero (C13).
+  const menu = routeKey === 'home' ? 'home.hero.menu' : `${routeKey}.menu`;
+  await visible(menu);
   for (let attempt = 0; ; attempt++) {
-    await element(by.id(`${routeKey}.menu`)).tap();
+    await element(by.id(menu)).tap();
     try {
       await visible('drawer.logout', 5000);
       return;
@@ -74,8 +84,15 @@ export async function openDrawer(routeKey: string): Promise<void> {
 
 /** Drawer → Log out → confirm in the native alert. */
 export async function logout(): Promise<void> {
+  // The "Signed in ✓" toast (C13) sits over the drawer footer for a few seconds: let it go first.
+  await waitFor(element(by.id('toast.message')))
+    .not.toBeVisible()
+    .withTimeout(TIMEOUT);
   await element(by.id('drawer.logout')).tap();
-  await expect(element(by.text(en.drawer.logoutTitle))).toBeVisible();
+  // The native alert can take a moment on a phone: wait for it instead of expecting it at once.
+  await waitFor(element(by.text(en.drawer.logoutTitle)))
+    .toBeVisible()
+    .withTimeout(5000);
   // The alert is its own window, so the drawer row with the same label isn't matched.
   await element(by.text(en.drawer.logout)).tap();
   await visible('signIn.email');
