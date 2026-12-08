@@ -1,8 +1,15 @@
 // Student drawer (ARCHITECTURE §4, §7): CMS drawer keys → screens. Routes stay here in code; labels,
 // groups, order and badges come from GET /cms/config and GET /badges. A key the CMS sends that is not
-// listed here is hidden. Keys without a screen yet are placeholders until their card lands (C14 timetable…).
+// listed here is hidden. Keys without a screen yet are placeholders until their card lands (C15 agenda…).
 import type { ComponentType } from 'react';
-import { NotificationsScreen, StudentHomeScreen, createPlaceholderScreen, createRoleDrawer } from '@skl/shared/index';
+import {
+  CalendarScreen,
+  NotificationsScreen,
+  StudentHomeScreen,
+  TimetableScreen,
+  createPlaceholderScreen,
+  createRoleDrawer,
+} from '@skl/shared/index';
 
 export const STUDENT_DRAWER_KEYS = [
   'home',
@@ -27,10 +34,12 @@ export const STUDENT_DRAWER_KEYS = [
 
 export type StudentDrawerKey = (typeof STUDENT_DRAWER_KEYS)[number];
 
-/** Keys with a real screen (C13); every other key is a placeholder. */
+/** Keys with a real screen (C13, C14); every other key is a placeholder. */
 const BUILT: Partial<Record<StudentDrawerKey, ComponentType>> = {
   home: StudentHomeScreen,
   notifications: NotificationsScreen,
+  timetable: TimetableScreen,
+  calendar: CalendarScreen,
 };
 
 const screens = Object.fromEntries(

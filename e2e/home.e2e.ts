@@ -33,7 +33,7 @@ describe('home', () => {
     await signIn(DEMO_LOGINS.student);
     await visible('home.quick.tile.timetable');
     await element(by.id('home.quick.tile.timetable')).tap();
-    await visible('timetable.placeholder');
+    await visible('timetable.days');
   });
 
   it('a card opens its module, the bell opens notifications', async () => {
