@@ -77,5 +77,16 @@ jest.mock('react-native-haptic-feedback', () => {
   return { __esModule: true, default: { trigger }, trigger };
 });
 
+// react-native-calendar-events (C15, exam "Add to calendar"): a TurboModule. Permission granted and
+// saves succeed by default; tests override with mockResolvedValueOnce.
+jest.mock('react-native-calendar-events', () => {
+  const api = {
+    checkPermissions: jest.fn(() => Promise.resolve('authorized')),
+    requestPermissions: jest.fn(() => Promise.resolve('authorized')),
+    saveEvent: jest.fn(() => Promise.resolve('evt-1')),
+  };
+  return { __esModule: true, default: api };
+});
+
 // @react-native-community/netinfo (C11, OfflineBanner): the library's own mock (always connected).
 jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));

@@ -42,7 +42,7 @@ describe('home', () => {
     await visible(HOME_READY);
     await scrollTo('home.card.attendance');
     await element(by.id('home.card.attendance')).tap();
-    await visible('attendance.placeholder');
+    await visible('attendance.hero');
 
     await launch({ resetDb: false });
     await visible('home.hero.bell');
