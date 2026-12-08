@@ -70,3 +70,9 @@ jest.mock('react-native-launch-arguments', () => {
     },
   };
 });
+
+// react-native-haptic-feedback (C10): a TurboModule; record triggers so tests can assert haptics.
+jest.mock('react-native-haptic-feedback', () => {
+  const trigger = jest.fn();
+  return { __esModule: true, default: { trigger }, trigger };
+});

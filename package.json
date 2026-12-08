@@ -46,6 +46,7 @@
     "react-native": "0.88.2",
     "react-native-config": "1.7.2",
     "react-native-gesture-handler": "3.5.1",
+    "react-native-haptic-feedback": "3.0.0",
     "react-native-keychain": "11.0.0",
     "react-native-launch-arguments": "4.1.1",
     "react-native-mmkv": "4.3.2",
