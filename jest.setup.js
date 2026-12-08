@@ -76,3 +76,6 @@ jest.mock('react-native-haptic-feedback', () => {
   const trigger = jest.fn();
   return { __esModule: true, default: { trigger }, trigger };
 });
+
+// @react-native-community/netinfo (C11, OfflineBanner): the library's own mock (always connected).
+jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));
