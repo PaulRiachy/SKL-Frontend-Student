@@ -90,3 +90,28 @@ jest.mock('react-native-calendar-events', () => {
 
 // @react-native-community/netinfo (C11, OfflineBanner): the library's own mock (always connected).
 jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));
+
+// react-native-image-picker (C16, homework hand-in): camera and photos. A 1.2 MB JPEG by default;
+// tests override with mockResolvedValueOnce ({ didCancel: true }, { errorCode: 'camera_unavailable' }).
+jest.mock('react-native-image-picker', () => {
+  const photo = { assets: [{ uri: 'file:///photo.jpg', fileName: 'photo.jpg', type: 'image/jpeg', fileSize: 1_200_000 }] };
+  return {
+    __esModule: true,
+    launchCamera: jest.fn(() => Promise.resolve(photo)),
+    launchImageLibrary: jest.fn(() => Promise.resolve(photo)),
+  };
+});
+
+// @react-native-documents/picker (C16): one PDF by default; a cancel throws OPERATION_CANCELED.
+jest.mock('@react-native-documents/picker', () => {
+  const errorCodes = { OPERATION_CANCELED: 'OPERATION_CANCELED' };
+  return {
+    __esModule: true,
+    errorCodes,
+    types: { pdf: 'application/pdf', images: 'image/*', allFiles: '*/*' },
+    isErrorWithCode: e => !!e && typeof e === 'object' && 'code' in e,
+    pick: jest.fn(() =>
+      Promise.resolve([{ uri: 'content://doc/work.pdf', name: 'work.pdf', type: 'application/pdf', size: 1_572_864 }]),
+    ),
+  };
+});

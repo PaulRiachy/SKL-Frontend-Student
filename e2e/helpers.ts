@@ -15,10 +15,15 @@ export interface LaunchOptions {
   language?: 'en' | 'ar' | 'fr';
   /** Default true: start signed out on a fresh mock db. */
   resetDb?: boolean;
+  /** C16: the attachment picker returns a fixed PDF without the system UI. */
+  stubPicker?: boolean;
 }
 
-export async function launch({ scenario = 'default', language, resetDb = true }: LaunchOptions = {}): Promise<void> {
+export async function launch({ scenario = 'default', language, resetDb = true, stubPicker }: LaunchOptions = {}): Promise<void> {
   const launchArgs: Record<string, string | boolean> = { mockScenario: scenario, resetDb };
+  if (stubPicker) {
+    launchArgs.stubPicker = true;
+  }
   if (language) {
     launchArgs.language = language;
   }
