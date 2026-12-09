@@ -11,7 +11,7 @@ describe('auth shell', () => {
 
     await openDrawer('home');
     await element(by.id('drawer.item.grades')).tap();
-    await visible('grades.placeholder');
+    await visible('grades.header'); // C17: a real screen now
 
     await openDrawer('grades');
     await logout();

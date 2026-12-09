@@ -15,7 +15,7 @@ describe('notifications', () => {
     await openFeed();
     await expect(element(by.id('notifications.row.ntf-1.unread'))).toExist();
     await element(by.id('notifications.row.ntf-1')).tap();
-    await visible('grades.placeholder');
+    await visible('grades.header'); // C17: a real screen now
 
     // Back to the feed in the same session (the mock db lives in memory): the row is read now.
     await openDrawer('grades');

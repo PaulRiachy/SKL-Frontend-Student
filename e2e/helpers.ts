@@ -17,12 +17,17 @@ export interface LaunchOptions {
   resetDb?: boolean;
   /** C16: the attachment picker returns a fixed PDF without the system UI. */
   stubPicker?: boolean;
+  /** C17: links (report-card PDF) are recorded instead of leaving the app. */
+  stubExternal?: boolean;
 }
 
-export async function launch({ scenario = 'default', language, resetDb = true, stubPicker }: LaunchOptions = {}): Promise<void> {
+export async function launch({ scenario = 'default', language, resetDb = true, stubPicker, stubExternal }: LaunchOptions = {}): Promise<void> {
   const launchArgs: Record<string, string | boolean> = { mockScenario: scenario, resetDb };
   if (stubPicker) {
     launchArgs.stubPicker = true;
+  }
+  if (stubExternal) {
+    launchArgs.stubExternal = true;
   }
   if (language) {
     launchArgs.language = language;
