@@ -56,7 +56,8 @@ describe('grades and report cards', () => {
 
     await scrollTo('reportCards', 'reportCards.item.rc-1041-eb8-t3');
     await element(by.id('reportCards.item.rc-1041-eb8-t3')).tap();
-    await visible('reportCard.subjects');
+    // Small phones: the subjects card runs past the fold, so wait for it to exist, not to be 75% visible.
+    await waitFor(element(by.id('reportCard.subjects'))).toExist().withTimeout(15000);
     console.log('SHOT', await device.takeScreenshot('report-card-top'));
     await scrollTo('reportCard', 'reportCard.pdf');
     console.log('SHOT', await device.takeScreenshot('report-card-end'));

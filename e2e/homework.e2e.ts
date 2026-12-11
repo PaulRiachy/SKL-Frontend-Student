@@ -35,6 +35,12 @@ describe('homework', () => {
 
     await element(by.id('homework.chips.submitted')).tap();
     await visible('homework.nothingHere');
+    // Small phones: the last chips sit past the right edge of the row.
+    await waitFor(element(by.id('homework.chips.marked')))
+      .toBeVisible()
+      .whileElement(by.id('homework.chips'))
+      .scroll(150, 'right');
+    await new Promise(r => setTimeout(r, 600)); // let the row stop sliding, or the tap is lost
     await element(by.id('homework.chips.marked')).tap();
     await visible('homework.card.hw-371');
     await element(by.id('homework.card.hw-371')).tap();
