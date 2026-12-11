@@ -2,11 +2,12 @@
 // groups, order and badges come from GET /cms/config and GET /badges. A key the CMS sends that is not
 // listed here is hidden. Keys without a screen yet are placeholders until their card lands.
 // A key can carry detail screens in its stack: reportCards → #17 Report card (C17); the Material viewer
-// (#28, C18) sits in every stack that opens files: materials, library, homework (hand-ins).
+// (#28, C18) sits in every stack that opens files: materials, library, homework (hand-ins), news (C19 attachments).
 import {
   AgendaScreen,
   AttendanceScreen,
   CalendarScreen,
+  ConductScreen,
   ExamTimetableScreen,
   GradesScreen,
   HomeworkScreen,
@@ -17,6 +18,7 @@ import {
   REPORT_CARD_ROUTE,
   ReportCardScreen,
   ReportCardsScreen,
+  SchoolNewsScreen,
   StudentHomeScreen,
   TimetableScreen,
   createPlaceholderScreen,
@@ -48,7 +50,7 @@ export const STUDENT_DRAWER_KEYS = [
 
 export type StudentDrawerKey = (typeof STUDENT_DRAWER_KEYS)[number];
 
-/** Keys with a real screen (C13–C18); every other key is a placeholder. */
+/** Keys with a real screen (C13–C19); every other key is a placeholder. */
 const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   home: StudentHomeScreen,
   agenda: AgendaScreen,
@@ -62,6 +64,8 @@ const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   notifications: NotificationsScreen,
   timetable: TimetableScreen,
   calendar: CalendarScreen,
+  conduct: ConductScreen,
+  news: { root: SchoolNewsScreen, details: { [viewerRouteFor('news')]: MaterialViewerScreen } },
 };
 
 const screens = Object.fromEntries(
