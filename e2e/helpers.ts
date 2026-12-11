@@ -19,15 +19,27 @@ export interface LaunchOptions {
   stubPicker?: boolean;
   /** C17: links (report-card PDF) are recorded instead of leaving the app. */
   stubExternal?: boolean;
+  /** C18: "Save offline" records a fake copy without blob-util or the network. */
+  stubDownload?: boolean;
 }
 
-export async function launch({ scenario = 'default', language, resetDb = true, stubPicker, stubExternal }: LaunchOptions = {}): Promise<void> {
+export async function launch({
+  scenario = 'default',
+  language,
+  resetDb = true,
+  stubPicker,
+  stubExternal,
+  stubDownload,
+}: LaunchOptions = {}): Promise<void> {
   const launchArgs: Record<string, string | boolean> = { mockScenario: scenario, resetDb };
   if (stubPicker) {
     launchArgs.stubPicker = true;
   }
   if (stubExternal) {
     launchArgs.stubExternal = true;
+  }
+  if (stubDownload) {
+    launchArgs.stubDownload = true;
   }
   if (language) {
     launchArgs.language = language;

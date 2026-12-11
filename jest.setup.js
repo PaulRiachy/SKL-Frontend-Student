@@ -102,6 +102,85 @@ jest.mock('react-native-image-picker', () => {
   };
 });
 
+// react-native-blob-util (C18, Save offline): an in-memory file system; downloads succeed with status 200.
+// `virtual`: the mock works before the native module is installed.
+jest.mock(
+  'react-native-blob-util',
+  () => {
+    const files = new Map();
+    const fetched = { info: () => ({ status: 200 }) };
+    const task = () => {
+      const p = Promise.resolve(fetched);
+      p.progress = (_opts, cb) => {
+        if (typeof cb === 'function') {
+          cb(50, 100);
+        }
+        return p;
+      };
+      return p;
+    };
+    const fs = {
+      dirs: { DocumentDir: '/data/skl/files', CacheDir: '/data/skl/cache' },
+      exists: jest.fn(path => Promise.resolve(files.has(path))),
+      mkdir: jest.fn(path => {
+        files.set(path, 'dir');
+        return Promise.resolve();
+      }),
+      writeFile: jest.fn((path, data) => {
+        files.set(path, data);
+        return Promise.resolve();
+      }),
+      unlink: jest.fn(path => {
+        files.delete(path);
+        return Promise.resolve();
+      }),
+    };
+    return {
+      __esModule: true,
+      default: { fs, config: jest.fn(() => ({ fetch: jest.fn(task) })) },
+    };
+  },
+  { virtual: true },
+);
+
+// react-native-pdf (C18, viewer): a plain View that reports `pages` (default 3) as loaded on mount.
+jest.mock(
+  'react-native-pdf',
+  () => {
+    const React = require('react');
+    const { View } = require('react-native');
+    function Pdf(props) {
+      React.useEffect(() => {
+        props.onLoadComplete?.(Pdf.mockPages, '', { width: 595, height: 842 });
+      }, []); // eslint-disable-line react-hooks/exhaustive-deps
+      return React.createElement(View, { testID: props.testID, accessibilityLabel: props.accessibilityLabel });
+    }
+    Pdf.mockPages = 3;
+    return { __esModule: true, default: Pdf };
+  },
+  { virtual: true },
+);
+
+// react-native-video (C18, viewer): a plain View; `seek` is a spy.
+jest.mock(
+  'react-native-video',
+  () => {
+    const React = require('react');
+    const { View } = require('react-native');
+    const Video = React.forwardRef((props, ref) => {
+      React.useImperativeHandle(ref, () => ({ seek: jest.fn() }));
+      return React.createElement(View, { testID: props.testID });
+    });
+    return {
+      __esModule: true,
+      default: Video,
+      SelectedTrackType: { INDEX: 'index', DISABLED: 'disabled', SYSTEM: 'system', LANGUAGE: 'language', TITLE: 'title' },
+      TextTrackType: { VTT: 'text/vtt', SRT: 'application/x-subrip', TTML: 'application/ttml+xml' },
+    };
+  },
+  { virtual: true },
+);
+
 // @react-native-documents/picker (C16): one PDF by default; a cancel throws OPERATION_CANCELED.
 jest.mock('@react-native-documents/picker', () => {
   const errorCodes = { OPERATION_CANCELED: 'OPERATION_CANCELED' };
