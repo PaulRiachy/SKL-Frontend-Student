@@ -21,6 +21,8 @@ export interface LaunchOptions {
   stubExternal?: boolean;
   /** C18: "Save offline" records a fake copy without blob-util or the network. */
   stubDownload?: boolean;
+  /** C21: the fingerprint/face prompt is skipped and answers this. */
+  stubBiometrics?: 'ok' | 'cancel';
 }
 
 export async function launch({
@@ -30,6 +32,7 @@ export async function launch({
   stubPicker,
   stubExternal,
   stubDownload,
+  stubBiometrics,
 }: LaunchOptions = {}): Promise<void> {
   const launchArgs: Record<string, string | boolean> = { mockScenario: scenario, resetDb };
   if (stubPicker) {
@@ -40,6 +43,9 @@ export async function launch({
   }
   if (stubDownload) {
     launchArgs.stubDownload = true;
+  }
+  if (stubBiometrics) {
+    launchArgs.stubBiometrics = stubBiometrics;
   }
   if (language) {
     launchArgs.language = language;

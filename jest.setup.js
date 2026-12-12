@@ -44,7 +44,13 @@ jest.mock('react-native-keychain', () => {
   const key = options => (options && options.service) || 'default';
   return {
     __esModule: true,
-    ACCESSIBLE: { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'AccessibleAfterFirstUnlockThisDeviceOnly' },
+    ACCESSIBLE: {
+      AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'AccessibleAfterFirstUnlockThisDeviceOnly',
+      WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'AccessibleWhenUnlockedThisDeviceOnly',
+    },
+    // C21 biometric unlock: a phone with a fingerprint; tests override getSupportedBiometryType.
+    ACCESS_CONTROL: { BIOMETRY_ANY: 'BiometryAny' },
+    getSupportedBiometryType: jest.fn(async () => 'Fingerprint'),
     setGenericPassword: jest.fn(async (username, password, options) => {
       entries.set(key(options), { username, password, service: key(options), storage: 'mock' });
       return { service: key(options), storage: 'mock' };

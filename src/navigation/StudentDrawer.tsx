@@ -14,6 +14,8 @@ import {
   LibraryScreen,
   MaterialViewerScreen,
   MaterialsScreen,
+  FeesScreen,
+  HelpScreen,
   NotificationsScreen,
   MessagesScreen,
   ChatScreen,
@@ -21,8 +23,11 @@ import {
   REPORT_CARD_ROUTE,
   ReportCardScreen,
   ReportCardsScreen,
+  PROFILE_ROUTE,
   SchoolNewsScreen,
+  SettingsScreen,
   StudentHomeScreen,
+  StudentProfileScreen,
   TimetableScreen,
   createPlaceholderScreen,
   createRoleDrawer,
@@ -53,7 +58,7 @@ export const STUDENT_DRAWER_KEYS = [
 
 export type StudentDrawerKey = (typeof STUDENT_DRAWER_KEYS)[number];
 
-/** Keys with a real screen (C13–C19); every other key is a placeholder. */
+/** Keys with a real screen: all of them since C21. A key added later starts as a placeholder. */
 const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   home: StudentHomeScreen,
   agenda: AgendaScreen,
@@ -69,6 +74,9 @@ const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   timetable: TimetableScreen,
   calendar: CalendarScreen,
   conduct: ConductScreen,
+  fees: FeesScreen,
+  settings: { root: SettingsScreen, details: { [PROFILE_ROUTE]: StudentProfileScreen } },
+  help: HelpScreen,
   news: { root: SchoolNewsScreen, details: { [viewerRouteFor('news')]: MaterialViewerScreen } },
 };
 
