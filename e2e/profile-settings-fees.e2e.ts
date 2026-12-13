@@ -2,29 +2,7 @@
 // #37 Help and the biometric lock. Mock clock: Mon 16 Nov 2026. The receipt PDF, phone and mail links are
 // recorded (stubExternal); the fingerprint prompt is stubbed (stubBiometrics), the real one is a phone check.
 import { by, device, element, expect, waitFor } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
-
-async function openFromDrawer(key: string, from = 'home') {
-  await openDrawer(from);
-  await waitFor(element(by.id(`drawer.item.${key}`)))
-    .toBeVisible()
-    .whileElement(by.id('drawer.list'))
-    .scroll(200, 'down');
-  await element(by.id(`drawer.item.${key}`)).tap();
-}
-
-async function scrollTo(list: string, id: string, direction: 'down' | 'up' = 'down') {
-  await waitFor(element(by.id(id)))
-    .toBeVisible()
-    .whileElement(by.id(list))
-    .scroll(250, direction);
-}
-
-async function start(options: Parameters<typeof launch>[0] = {}) {
-  await launch(options);
-  await signIn(DEMO_LOGINS.student);
-  await visible(HOME_READY);
-}
+import { DEMO_LOGINS, HOME_READY, launch, openFromDrawer, scrollTo, signIn, start, visible } from './helpers';
 
 describe('profile, settings, help and fees', () => {
   it('30 + 32 fees: balance, callout, invoices, receipt PDF', async () => {
@@ -100,8 +78,14 @@ describe('profile, settings, help and fees', () => {
     await scrollTo('settings.scroll', 'settings.security.password');
     await element(by.id('settings.security.password')).tap();
     await visible('password.current');
+    // C22: the keyboard's "next" moves through the fields.
+    await element(by.id('password.current')).tap();
     await element(by.id('password.current')).replaceText('secret123');
+    await element(by.id('password.current')).tapReturnKey();
+    await waitFor(element(by.id('password.new'))).toBeFocused().withTimeout(5000);
     await element(by.id('password.new')).replaceText('newpass123');
+    await element(by.id('password.new')).tapReturnKey();
+    await waitFor(element(by.id('password.confirm'))).toBeFocused().withTimeout(5000);
     await element(by.id('password.confirm')).replaceText('newpass123');
     await element(by.id('password.submit')).tap();
     await visible('signIn.passwordChanged');

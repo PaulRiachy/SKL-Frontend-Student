@@ -1,25 +1,14 @@
 // C20 #08 Messages and #09 Chat (student). Mock clock: Mon 16 Nov 2026 09:41.
 // Messages: Ms. Khoury (1 unread) and Mr. Daccache. Chat: open the Khoury thread, send, the bubble is sent,
 // the teacher's fake reply arrives over the mock hub (~2 s). New thread: + → Mr. Itani → first message.
-// Arabic: both screens in RTL (screenshots). Error states: states.e2e.ts (the errors scenario also fails the drawer).
+// Arabic: both screens in RTL (screenshots). Empty and error states: empty.e2e.ts, errors.e2e.ts.
 import { by, device, element, expect, waitFor } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
-
-async function openMessages(from = 'home') {
-  await openDrawer(from);
-  await waitFor(element(by.id('drawer.item.messages')))
-    .toBeVisible()
-    .whileElement(by.id('drawer.list'))
-    .scroll(200, 'down');
-  await element(by.id('drawer.item.messages')).tap();
-}
+import { openFromDrawer, start, visible } from './helpers';
 
 describe('messaging', () => {
   it('08 list → 09 thread, send, fake reply', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
-    await openMessages();
+    await start();
+    await openFromDrawer('messages');
     await visible('messages.row.cnv-88');
     await visible('messages.row.cnv-88.unread');
     console.log('SHOT', await device.takeScreenshot('messages'));
@@ -37,10 +26,8 @@ describe('messaging', () => {
   });
 
   it('new thread from the + sheet', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
-    await openMessages();
+    await start();
+    await openFromDrawer('messages');
     await visible('messages.row.cnv-88');
     await element(by.id('messages.new')).tap();
     await visible('messages.startSheet.u-302');
@@ -53,10 +40,8 @@ describe('messaging', () => {
   });
 
   it('arabic rtl', async () => {
-    await launch({ language: 'ar' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
-    await openMessages();
+    await start({ language: 'ar' });
+    await openFromDrawer('messages');
     await visible('messages.row.cnv-88');
     console.log('SHOT', await device.takeScreenshot('messages-ar'));
     await element(by.id('messages.row.cnv-88')).tap();

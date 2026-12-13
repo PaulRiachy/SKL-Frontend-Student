@@ -5,56 +5,58 @@
 // (stubExternal). Library: a book opens in the viewer.
 // Arabic: the screen in RTL (screenshot). Real PDF/video decoding is checked by eye on the phone.
 import { by, device, element, expect, waitFor } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
-
-async function scrollTo(screen: string, id: string, direction: 'down' | 'up' = 'down') {
-  await waitFor(element(by.id(id)))
-    .toBeVisible()
-    .whileElement(by.id(`${screen}.scroll`))
-    .scroll(250, direction);
-}
-
-async function openFromDrawer(key: string, from = 'home') {
-  await openDrawer(from);
-  await waitFor(element(by.id(`drawer.item.${key}`)))
-    .toBeVisible()
-    .whileElement(by.id('drawer.list'))
-    .scroll(200, 'down');
-  await element(by.id(`drawer.item.${key}`)).tap();
-}
+import { openDrawer, openFromDrawer, scrollTo, start, tapChip, visible } from './helpers';
 
 describe('class materials, viewer and library', () => {
   it('27 materials by lesson, missed class, tabs, subject', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start();
     await openFromDrawer('materials');
     await visible('materials.missed.2026-11-06');
-    await visible('materials.lesson.les-82');
-    await expect(element(by.id('materials.lesson.les-82.new'))).toBeVisible();
+    // At large text the lessons start below the missed-class card.
+    await scrollTo('materials.scroll', 'materials.lesson.les-82.new');
     console.log('SHOT', await device.takeScreenshot('materials-lessons'));
+    await scrollTo('materials.scroll', 'materials.missed.2026-11-06.lesson.0', 'up', 250, 100);
     await element(by.id('materials.missed.2026-11-06.lesson.0')).tap();
     await visible('materials.lesson.les-62');
     await expect(element(by.id('materials.lesson.les-62.absent'))).toBeVisible();
 
-    await scrollTo('materials', 'materials.tabs', 'up');
+    await scrollTo('materials.scroll', 'materials.tabs', 'up');
     await element(by.id('materials.tabs.revision')).tap();
-    await visible('materials.subject.sub-m');
+    // A whole subject or textbook card can be taller than the screen at large text: look at its first part.
+    await visible('materials.revisionIntro');
+    await expect(element(by.id('materials.subject.sub-m'))).toExist();
     console.log('SHOT', await device.takeScreenshot('materials-revision'));
     await element(by.id('materials.tabs.textbooks')).tap();
-    await visible('materials.textbooks');
+    await visible('materials.item.mat-bk-m');
     await element(by.id('materials.tabs.lessons')).tap();
-    await element(by.id('materials.chips.sub-fr')).tap();
+    await tapChip('materials.chips', 'sub-fr');
     await visible('materials.lesson.les-79');
     await expect(element(by.id('materials.lesson.les-82'))).not.toExist();
   });
 
-  it('28 viewer photo next pdf, new dot, save offline, link sheet', async () => {
-    await launch({ stubDownload: true, stubExternal: true });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+  it('27 jump from the Agenda to a lesson', async () => {
+    await start();
     await openFromDrawer('materials');
-    await visible('materials.item.mat-501');
+    await visible('materials.missed.2026-11-06');
+    // The drawer list is still scrolled down to Class materials: Agenda is above.
+    await openDrawer('materials');
+    await scrollTo('drawer.list', 'drawer.item.agenda', 'up', 200, 100);
+    await element(by.id('drawer.item.agenda')).tap();
+    await visible('agenda.week');
+    await element(by.id('agenda.week.prev')).tap();
+    await visible('agenda.week.2026-11-10');
+    await element(by.id('agenda.week.2026-11-10')).tap();
+    await scrollTo('agenda.scroll', 'agenda.day.period.2', 'down', 250, 100);
+    await element(by.id('agenda.day.period.2')).tap();
+    await visible('materials.item.mat-510');
+    await expect(element(by.id('materials.lesson.les-82'))).not.toBeVisible();
+  });
+
+  it('28 viewer photo next pdf, new dot, save offline, link sheet', async () => {
+    await start({ stubDownload: true, stubExternal: true });
+    await openFromDrawer('materials');
+    await visible('materials.tabs');
+    await scrollTo('materials.scroll', 'materials.item.mat-501');
     await element(by.id('materials.item.mat-501')).tap();
     await visible('viewer.photo');
     await expect(element(by.id('viewer.subtitle'))).toHaveText('Board photo');
@@ -72,7 +74,7 @@ describe('class materials, viewer and library', () => {
     await expect(element(by.id('materials.item.mat-501.new'))).not.toExist();
     await expect(element(by.id('materials.item.mat-502.saved'))).toBeVisible();
 
-    await scrollTo('materials', 'materials.item.mat-520');
+    await scrollTo('materials.scroll', 'materials.item.mat-520');
     await element(by.id('materials.item.mat-520')).tap();
     await visible('materials.link.url');
     console.log('SHOT', await device.takeScreenshot('materials-link'));
@@ -81,9 +83,7 @@ describe('class materials, viewer and library', () => {
   });
 
   it('29 library book opens in the viewer', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start();
     await openFromDrawer('library');
     await visible('library.book.bk-7');
     console.log('SHOT', await device.takeScreenshot('library'));
@@ -95,18 +95,15 @@ describe('class materials, viewer and library', () => {
   });
 
   it('arabic materials in RTL', async () => {
-    await launch({ language: 'ar' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ language: 'ar' });
     await openFromDrawer('materials');
-    await visible('materials.lesson.les-82');
+    await visible('materials.tabs');
+    await scrollTo('materials.scroll', 'materials.lesson.les-82');
     console.log('SHOT', await device.takeScreenshot('materials-ar'));
   });
 
   it('empty scenario keeps the tabs', async () => {
-    await launch({ scenario: 'empty' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ scenario: 'empty' });
     await openFromDrawer('materials');
     await waitFor(element(by.id('materials.empty'))).toExist().withTimeout(15000);
     await expect(element(by.id('materials.tabs'))).toBeVisible();

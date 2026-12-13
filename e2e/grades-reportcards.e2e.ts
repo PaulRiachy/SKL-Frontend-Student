@@ -4,37 +4,18 @@
 // the snapshot and Download PDF fetches the signed link (stubExternal: recorded, the app stays in front).
 // Empty scenario: both empty states.
 import { by, device, element, expect, waitFor } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
-
-async function scrollTo(screen: string, id: string) {
-  await waitFor(element(by.id(id)))
-    .toBeVisible()
-    .whileElement(by.id(`${screen}.scroll`))
-    .scroll(250, 'down');
-}
-
-/** `from`: the drawer screen we are on (its header menu opens the drawer). */
-async function openFromDrawer(key: string, from = 'home') {
-  await openDrawer(from);
-  await waitFor(element(by.id(`drawer.item.${key}`)))
-    .toBeVisible()
-    .whileElement(by.id('drawer.list'))
-    .scroll(200, 'down');
-  await element(by.id(`drawer.item.${key}`)).tap();
-}
+import { openFromDrawer, scrollTo, start, visible } from './helpers';
 
 describe('grades and report cards', () => {
   it('#14 grades, then #15 the Mathematics marks', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start();
     await openFromDrawer('grades');
     await visible('grades.ring');
     await expect(element(by.id('grades.ring.value'))).toHaveText('15.6');
     await expect(element(by.id('grades.ring.rank'))).not.toExist();
-    await scrollTo('grades', 'grades.chart');
+    await scrollTo('grades.scroll', 'grades.chart');
     console.log('SHOT', await device.takeScreenshot('grades'));
-    await scrollTo('grades', 'grades.subject.sub-m');
+    await scrollTo('grades.scroll', 'grades.subject.sub-m');
     await element(by.id('grades.subject.sub-m')).tap();
     await visible('subjectSheet.count');
     await expect(element(by.id('subjectSheet.item.asm-88'))).toBeVisible();
@@ -44,9 +25,7 @@ describe('grades and report cards', () => {
   });
 
   it('#16 locked term and Notify me, then #17 EB8 T3 and its PDF', async () => {
-    await launch({ stubExternal: true });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ stubExternal: true });
     await openFromDrawer('reportCards');
     await visible('reportCards.locked');
     await expect(element(by.id('reportCards.locked.days'))).toHaveText('25');
@@ -54,12 +33,12 @@ describe('grades and report cards', () => {
     await waitFor(element(by.id('toast.message'))).toBeVisible().withTimeout(5000);
     console.log('SHOT', await device.takeScreenshot('report-cards'));
 
-    await scrollTo('reportCards', 'reportCards.item.rc-1041-eb8-t3');
+    await scrollTo('reportCards.scroll', 'reportCards.item.rc-1041-eb8-t3');
     await element(by.id('reportCards.item.rc-1041-eb8-t3')).tap();
     // Small phones: the subjects card runs past the fold, so wait for it to exist, not to be 75% visible.
     await waitFor(element(by.id('reportCard.subjects'))).toExist().withTimeout(15000);
     console.log('SHOT', await device.takeScreenshot('report-card-top'));
-    await scrollTo('reportCard', 'reportCard.pdf');
+    await scrollTo('reportCard.scroll', 'reportCard.pdf');
     console.log('SHOT', await device.takeScreenshot('report-card-end'));
     await element(by.id('reportCard.pdf')).tap();
     await waitFor(element(by.text('Report card opened (PDF)'))).toBeVisible().withTimeout(10000);
@@ -68,9 +47,7 @@ describe('grades and report cards', () => {
   });
 
   it('empty scenario: both empty states', async () => {
-    await launch({ scenario: 'empty' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ scenario: 'empty' });
     let from = 'home';
     for (const [key, screen, id] of [
       ['grades', 'grades', 'grades.empty'],

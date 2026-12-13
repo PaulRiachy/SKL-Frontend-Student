@@ -112,10 +112,7 @@ export async function openDrawer(routeKey: string): Promise<void> {
 
 /** Drawer → Log out → confirm in the native alert. */
 export async function logout(): Promise<void> {
-  // The "Signed in ✓" toast (C13) sits over the drawer footer for a few seconds: let it go first.
-  await waitFor(element(by.id('toast.message')))
-    .not.toBeVisible()
-    .withTimeout(TIMEOUT);
+  // No wait for the "Signed in ✓" toast: opening the drawer puts it away (C22).
   await element(by.id('drawer.logout')).tap();
   // The native alert can take a moment on a phone: wait for it instead of expecting it at once.
   await waitFor(element(by.text(en.drawer.logoutTitle)))
@@ -124,4 +121,54 @@ export async function logout(): Promise<void> {
   // The alert is its own window, so the drawer row with the same label isn't matched.
   await element(by.text(en.drawer.logout)).tap();
   await visible('signIn.email');
+}
+
+/** Signs the student in on a fresh state and waits for Home. */
+export async function start(options: LaunchOptions = {}): Promise<void> {
+  await launch(options);
+  await signIn(DEMO_LOGINS.student);
+  await visible(HOME_READY);
+}
+
+/** A tap while a list still glides only stops it (Android): wait for the end of the glide. */
+const settle = () => new Promise(r => setTimeout(r, 600));
+
+/**
+ * Scrolls the list/ScrollView `scrollId` until `id` is visible, then lets it come to rest, so a tap lands.
+ * `percent`: how much of it must show (Detox asks for 75 by default; 100 for a row cut by the edge).
+ */
+export async function scrollTo(
+  scrollId: string,
+  id: string,
+  direction: 'down' | 'up' = 'down',
+  step = 250,
+  percent = 75,
+): Promise<void> {
+  // Detox drags from the edge of the list. In a sheet that is its sticky footer, which doesn't scroll: start higher.
+  const inSheet = scrollId.endsWith('Sheet');
+  const list = waitFor(element(by.id(id)))
+    .toBeVisible(percent)
+    .whileElement(by.id(scrollId));
+  await (inSheet ? list.scroll(step, direction, 0.5, 0.6) : list.scroll(step, direction));
+  await settle();
+}
+
+/**
+ * Taps a chip of a horizontal row, scrolling the row to it first when needed: on small phones and at large text
+ * the last chips sit past the edge. `direction: 'left'` for one before the current position.
+ */
+export async function tapChip(rowId: string, key: string, direction: 'right' | 'left' = 'right'): Promise<void> {
+  const chip = element(by.id(`${rowId}.${key}`));
+  // From the middle of the row: a swipe that starts at the screen edge opens the drawer.
+  await waitFor(chip).toBeVisible(100).whileElement(by.id(rowId)).scroll(120, direction, 0.5, 0.5);
+  await settle();
+  await chip.tap();
+}
+
+/** Drawer → an item (lower rows sit below the fold). `from`: the testID prefix of the screen we are on. */
+export async function openFromDrawer(key: string, from = 'home'): Promise<void> {
+  await openDrawer(from);
+  // Not 100: at the end of the list, rounding can leave a pixel of the last row uncounted.
+  await scrollTo('drawer.list', `drawer.item.${key}`, 'down', 200, 95);
+  await element(by.id(`drawer.item.${key}`)).tap();
 }

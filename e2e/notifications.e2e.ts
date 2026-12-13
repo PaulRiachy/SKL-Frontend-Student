@@ -1,6 +1,6 @@
 // C13 #05 Notifications: a tap marks the row read and opens its target; mark all read; empty state.
 import { by, element, expect } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
+import { DEMO_LOGINS, HOME_READY, launch, openFromDrawer, signIn, start, visible } from './helpers';
 
 async function openFeed() {
   await signIn(DEMO_LOGINS.student);
@@ -18,11 +18,15 @@ describe('notifications', () => {
     await visible('grades.header'); // C17: a real screen now
 
     // Back to the feed in the same session (the mock db lives in memory): the row is read now.
-    await openDrawer('grades');
-    await element(by.id('drawer.item.notifications')).tap();
+    await openFromDrawer('notifications', 'grades');
     await visible('notifications.row.ntf-1');
     await expect(element(by.id('notifications.row.ntf-1.unread'))).not.toExist();
     await expect(element(by.id('notifications.row.ntf-2.unread'))).toExist();
+
+    // A notification about one homework opens that homework (C22).
+    await element(by.id('notifications.row.ntf-2')).tap();
+    await visible('homeworkSheet.title');
+    await expect(element(by.id('homeworkSheet.title'))).toHaveText("Map exercise — Lebanon's regions");
   });
 
   it('mark all as read clears every unread dot', async () => {
@@ -34,9 +38,7 @@ describe('notifications', () => {
   });
 
   it('empty scenario shows the empty state', async () => {
-    await launch({ scenario: 'empty' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ scenario: 'empty' });
     await element(by.id('home.hero.bell')).tap();
     await visible('notifications.empty');
   });

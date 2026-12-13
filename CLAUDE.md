@@ -28,6 +28,7 @@ PowerShell: use `npm.cmd`. Always start Metro yourself first (the run scripts pa
 | Detox: build (emulator, mock env) | `npm.cmd run e2e:build` (x86_64 only; after a native change or a new native lib) |
 | Detox: run the flows (emulator) | `npm.cmd start` first (debug loads JS from Metro), then `npm.cmd run e2e:android`. Detox boots `SKL_Pixel7_API36` if it isn't running. One file: `npm.cmd run e2e:android -- e2e/auth.e2e.ts` |
 | Detox: phone | `npm.cmd run e2e:build:phone` (also copies the APKs to `%TEMP%\skl-detox\`, Detox can't install from a path with spaces) then `npm.cmd run e2e:phone` (`$env:DETOX_ADB_NAME='<serial>'` for another phone). Keep the phone unlocked |
+| Demo APK (release, mock data, no Metro) | `npm.cmd run apk:mock` → `android/app/build/outputs/apk/release/app-release.apk`, then `adb -s <serial> install -r <apk>` (replaces the debug build) |
 | Storybook mode (terminal 1) | `npm.cmd run storybook` (Metro with `STORYBOOK_ENABLED=true`; stop your normal Metro first, or add `-- --port 8082` and on the emulator set dev menu → Change Bundle Location → `10.0.2.2:8082`) |
 | Storybook on the device (terminal 2) | `npm.cmd run android:mock -- --device <serial>` or just reload the installed app. Back to the app: stop it and run `npm.cmd start` (no cache reset needed) |
 | Regenerate the stories list | `npm.cmd run storybook:generate` (Metro does it in Storybook mode; `pretypecheck` too) |

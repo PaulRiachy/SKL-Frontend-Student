@@ -1,13 +1,11 @@
 // First Detox flow (C09): sign in → home → drawer → another screen → log out, plus the role gate and
 // the `errors` scenario (auth is exempt, so sign-in still works and the CMS menu shows its retry).
 import { by, device, element, expect } from 'detox';
-import { DEMO_LOGINS, launch, launchUrl, logout, openDrawer, signIn, visible } from './helpers';
+import { DEMO_LOGINS, launch, launchUrl, logout, openDrawer, signIn, start, visible } from './helpers';
 
 describe('auth shell', () => {
   it('signs in, moves through the drawer and logs out', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible('home.hero.greeting');
+    await start();
 
     await openDrawer('home');
     await element(by.id('drawer.item.grades')).tap();
@@ -19,9 +17,7 @@ describe('auth shell', () => {
   });
 
   it('keeps the session across an app restart', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible('home.hero.greeting');
+    await start();
 
     await launch({ resetDb: false });
     await visible('home.hero.greeting');
@@ -36,9 +32,7 @@ describe('auth shell', () => {
 
   it('Arabic: the shell runs in RTL and the drawer opens', async () => {
     // The language arg restarts the app once into RTL (rtl.ts), before the sign-in screen.
-    await launch({ language: 'ar' });
-    await signIn(DEMO_LOGINS.student);
-    await visible('home.hero.greeting');
+    await start({ language: 'ar' });
     await device.takeScreenshot('ar-home');
     // C13: in Arabic the language sheet keeps English and French rows left-to-right.
     await element(by.id('home.hero.language')).tap();

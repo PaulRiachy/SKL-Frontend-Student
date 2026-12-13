@@ -2,49 +2,29 @@
 // Conduct: the grade hero ("Very good"), the counts, the 4 prototype notes; the Concerns chip keeps 2 notes,
 // Warnings shows "No notes here". News: the prototype cards, a highlighted storm alert, an attachment opens in
 // the viewer (stubDownload), the list loads its second page at the end. Arabic: both screens in RTL (screenshots).
-import { by, device, element, expect, waitFor } from 'detox';
-import { DEMO_LOGINS, HOME_READY, launch, openDrawer, signIn, visible } from './helpers';
-
-async function openFromDrawer(key: string, from = 'home') {
-  await openDrawer(from);
-  await waitFor(element(by.id(`drawer.item.${key}`)))
-    .toBeVisible()
-    .whileElement(by.id('drawer.list'))
-    .scroll(200, 'down');
-  await element(by.id(`drawer.item.${key}`)).tap();
-}
-
-async function scrollTo(list: string, id: string, direction: 'down' | 'up' = 'down') {
-  await waitFor(element(by.id(id)))
-    .toBeVisible()
-    .whileElement(by.id(list))
-    .scroll(300, direction);
-}
+import { by, device, element, expect } from 'detox';
+import { openFromDrawer, scrollTo, start, tapChip, visible } from './helpers';
 
 describe('conduct notes and school news', () => {
   it('20 conduct grade, counts, chips', async () => {
-    await launch();
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start();
     await openFromDrawer('conduct');
     await visible('conduct.hero');
     await expect(element(by.text('Very good'))).toBeVisible();
     await visible('conduct.summary');
     console.log('SHOT', await device.takeScreenshot('conduct'));
     await scrollTo('conduct.scroll', 'conduct.chips.concern');
-    await element(by.id('conduct.chips.concern')).tap();
+    await tapChip('conduct.chips', 'concern');
     await visible('conduct.note.cn-803');
     await expect(element(by.id('conduct.note.cn-805'))).not.toExist();
-    await element(by.id('conduct.chips.warning')).tap();
+    await tapChip('conduct.chips', 'warning');
     await visible('conduct.noMatch');
-    await element(by.id('conduct.chips.all')).tap();
+    await tapChip('conduct.chips', 'all', 'left');
     await scrollTo('conduct.scroll', 'conduct.footer');
   });
 
   it('10 news cards, attachment in the viewer, next page', async () => {
-    await launch({ stubDownload: true });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ stubDownload: true });
     await openFromDrawer('news');
     await visible('news.card.ann-31');
     await visible('news.card.ann-30.cta');
@@ -59,9 +39,7 @@ describe('conduct notes and school news', () => {
   });
 
   it('arabic rtl', async () => {
-    await launch({ language: 'ar' });
-    await signIn(DEMO_LOGINS.student);
-    await visible(HOME_READY);
+    await start({ language: 'ar' });
     await openFromDrawer('conduct');
     await visible('conduct.hero');
     console.log('SHOT', await device.takeScreenshot('conduct-ar'));
