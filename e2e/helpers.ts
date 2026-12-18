@@ -23,6 +23,8 @@ export interface LaunchOptions {
   stubDownload?: boolean;
   /** C21: the fingerprint/face prompt is skipped and answers this. */
   stubBiometrics?: 'ok' | 'cancel';
+  /** C39: starts as if a push with this data had been tapped. */
+  stubPush?: Record<string, string>;
 }
 
 export async function launch({
@@ -33,6 +35,7 @@ export async function launch({
   stubExternal,
   stubDownload,
   stubBiometrics,
+  stubPush,
 }: LaunchOptions = {}): Promise<void> {
   const launchArgs: Record<string, string | boolean> = { mockScenario: scenario, resetDb };
   if (stubPicker) {
@@ -46,6 +49,9 @@ export async function launch({
   }
   if (stubBiometrics) {
     launchArgs.stubBiometrics = stubBiometrics;
+  }
+  if (stubPush) {
+    launchArgs.stubPush = JSON.stringify(stubPush);
   }
   if (language) {
     launchArgs.language = language;
