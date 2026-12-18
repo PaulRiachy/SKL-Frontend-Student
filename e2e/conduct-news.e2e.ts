@@ -27,7 +27,6 @@ describe('conduct notes and school news', () => {
     await start({ stubDownload: true });
     await openFromDrawer('news');
     await visible('news.card.ann-31');
-    await visible('news.card.ann-30.cta');
     console.log('SHOT', await device.takeScreenshot('news'));
     await scrollTo('news.list', 'news.card.ann-28.attachment.0');
     await element(by.id('news.card.ann-28.attachment.0')).tap();

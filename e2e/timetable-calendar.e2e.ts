@@ -49,7 +49,7 @@ describe('timetable and calendar', () => {
       .scroll(400, 'up');
     await element(by.id('calendar.grid.next')).tap();
     await waitFor(element(by.text('December 2026'))).toBeVisible().withTimeout(5000);
-    await waitFor(element(by.id('calendar.item.2026-12-04.0'))).toExist().withTimeout(5000);
+    await waitFor(element(by.id('calendar.item.2026-12-03.0'))).toExist().withTimeout(5000);
     console.log('SHOT', await device.takeScreenshot('calendar-december'));
   });
 });

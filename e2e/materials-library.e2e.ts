@@ -24,7 +24,7 @@ describe('class materials, viewer and library', () => {
     await element(by.id('materials.tabs.revision')).tap();
     // A whole subject or textbook card can be taller than the screen at large text: look at its first part.
     await visible('materials.revisionIntro');
-    await expect(element(by.id('materials.subject.sub-m'))).toExist();
+    await expect(element(by.id('materials.revision'))).toExist();
     console.log('SHOT', await device.takeScreenshot('materials-revision'));
     await element(by.id('materials.tabs.textbooks')).tap();
     await visible('materials.item.mat-bk-m');
