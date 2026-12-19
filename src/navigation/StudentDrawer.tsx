@@ -25,6 +25,10 @@ import {
   ReportCardsScreen,
   PROFILE_ROUTE,
   SchoolNewsScreen,
+  AnnouncementDetailScreen,
+  LessonDetailScreen,
+  LESSON_DETAIL_ROUTE,
+  NEWS_DETAIL_ROUTE,
   SettingsScreen,
   StudentHomeScreen,
   StudentProfileScreen,
@@ -64,7 +68,10 @@ const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   agenda: AgendaScreen,
   examTimetable: ExamTimetableScreen,
   homework: { root: HomeworkScreen, details: { [viewerRouteFor('homework')]: MaterialViewerScreen } },
-  materials: { root: MaterialsScreen, details: { [viewerRouteFor('materials')]: MaterialViewerScreen } },
+  materials: {
+    root: MaterialsScreen,
+    details: { [viewerRouteFor('materials')]: MaterialViewerScreen, [LESSON_DETAIL_ROUTE]: LessonDetailScreen },
+  },
   library: { root: LibraryScreen, details: { [viewerRouteFor('library')]: MaterialViewerScreen } },
   grades: GradesScreen,
   reportCards: { root: ReportCardsScreen, details: { [REPORT_CARD_ROUTE]: ReportCardScreen } },
@@ -77,7 +84,10 @@ const BUILT: Partial<Record<StudentDrawerKey, RoleDrawerScreen>> = {
   fees: FeesScreen,
   settings: { root: SettingsScreen, details: { [PROFILE_ROUTE]: StudentProfileScreen } },
   help: HelpScreen,
-  news: { root: SchoolNewsScreen, details: { [viewerRouteFor('news')]: MaterialViewerScreen } },
+  news: {
+    root: SchoolNewsScreen,
+    details: { [viewerRouteFor('news')]: MaterialViewerScreen, [NEWS_DETAIL_ROUTE]: AnnouncementDetailScreen },
+  },
 };
 
 const screens = Object.fromEntries(

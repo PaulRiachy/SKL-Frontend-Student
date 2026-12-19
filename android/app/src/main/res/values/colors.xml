@@ -1,4 +1,6 @@
 <resources>
     <!-- The role accent (shared theme/roleThemes.ts): tints the notification icon. -->
     <color name="notification_accent">#0F9D8F</color>
+    <!-- P09: splash background = the role accent fill (the same in light and dark, ADR-018). -->
+    <color name="splash_background">#0F9D8F</color>
 </resources>
