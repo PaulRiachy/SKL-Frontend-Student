@@ -28,7 +28,9 @@
     "e2e:build": "detox build -c android.emu.debug",
     "e2e:android": "detox test -c android.emu.debug",
     "e2e:build:phone": "detox build -c android.att.debug",
-    "e2e:phone": "detox test -c android.att.debug"
+    "e2e:phone": "detox test -c android.att.debug",
+    "e2e:build:live": "detox build -c android.emu.running.hybrid",
+    "e2e:live": "detox test -c android.emu.running.hybrid e2e/live-chat.e2e.ts"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.14",
