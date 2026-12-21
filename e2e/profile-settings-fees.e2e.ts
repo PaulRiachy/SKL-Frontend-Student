@@ -1,23 +1,19 @@
 // C21 (student): #30 Fees + #32 receipt, #33 Profile, #34 Edit profile, #35 Settings, #36 Change password,
-// #37 Help and the biometric lock. Mock clock: Mon 16 Nov 2026. The receipt PDF, phone and mail links are
+// #37 Help and the biometric lock. Mock clock: Mon 16 Nov 2026. The phone and mail links are
 // recorded (stubExternal); the fingerprint prompt is stubbed (stubBiometrics), the real one is a phone check.
 import { by, device, element, expect, waitFor } from 'detox';
 import { DEMO_LOGINS, HOME_READY, launch, openFromDrawer, scrollTo, signIn, start, visible } from './helpers';
 
 describe('profile, settings, help and fees', () => {
-  it('30 + 32 fees: balance, callout, invoices, receipt PDF', async () => {
+  it('30 + 32 fees: balance, callout, invoices, history row', async () => {
     await start({ stubExternal: true });
     await openFromDrawer('fees');
     await visible('fees.hero');
     await expect(element(by.text('$1,770'))).toBeVisible();
     await visible('fees.managed');
     await scrollTo('fees.scroll', 'fees.row.fee-2');
-    await element(by.id('fees.row.fee-2')).tap();
-    await visible('receipt.details');
-    await element(by.id('receipt.download')).tap();
-    await waitFor(element(by.text('Receipt opened (PDF)')))
-      .toBeVisible()
-      .withTimeout(10000);
+    // ADR-054: no receipt in History (the backend cannot reopen one), so the row is read-only.
+    await expect(element(by.id('fees.row.fee-2'))).toBeVisible();
   });
 
   it('33 + 34 profile from Home, then the phone is edited in Settings', async () => {
