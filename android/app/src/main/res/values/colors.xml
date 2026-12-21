@@ -3,4 +3,6 @@
     <color name="notification_accent">#0F9D8F</color>
     <!-- P09: splash background = the role accent fill (the same in light and dark, ADR-018). -->
     <color name="splash_background">#0F9D8F</color>
+    <!-- Launcher icon background = the role accent. -->
+    <color name="ic_launcher_background">#0F9D8F</color>
 </resources>
